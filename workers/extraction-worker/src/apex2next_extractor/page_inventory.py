@@ -37,6 +37,7 @@ COMPONENT_ROUTINES = {
     "create_card_action": ("CARD_ACTION", "p_action_type"),
     "create_jet_chart": ("CHART", None),
     "create_jet_chart_series": ("CHART_SERIES", "p_name"),
+    "create_interactive_grid": ("IG", None),
 }
 KEEP = {
     "REPORT_REGION": ["p_source", "p_query_type", "p_query_table", "p_query_where", "p_query_order_by",
@@ -64,7 +65,12 @@ KEEP = {
                   "p_column_alignment", "p_column_link", "p_column_linktext", "p_rpt_named_lov"],
     "REPORT_COLUMN": ["p_column_heading", "p_column_format", "p_column_link", "p_column_linktext", "p_hidden_column",
                       "p_column_display_sequence", "p_column_alignment", "p_display_as", "p_derived_column"],
-    "REGION_COLUMN": ["p_source_expression", "p_data_type"],
+    "REGION_COLUMN": ["p_source_expression", "p_data_type", "p_source_type", "p_item_type", "p_heading",
+                      "p_heading_alignment", "p_value_alignment", "p_display_sequence", "p_format_mask",
+                      "p_is_primary_key", "p_is_query_only"],
+    # attributes of an Interactive Grid region (create_interactive_grid follows its create_page_plug in the export)
+    "IG": ["p_is_editable", "p_edit_operations", "p_show_toolbar", "p_pagination_type", "p_enable_download",
+           "p_download_formats", "p_requires_filter", "p_show_nulls_as"],
     "IR": ["p_max_row_count", "p_show_search_bar", "p_download_formats", "p_detail_link", "p_detail_link_text",
            "p_no_data_found_message", "p_pagination_type", "p_show_detail_link"],
     "IR_REPORT": ["p_report_columns", "p_sort_column_1", "p_sort_direction_1"],
@@ -90,6 +96,24 @@ def _ref(call: dict[str, Any], key: str) -> str | None:
     raw = call["raw_arguments"].get(key)
     m = _ID.search(raw or "")
     return m.group(1) if m else None
+
+
+def _ig_primary_report_columns(calls: list[dict[str, Any]]) -> dict[str, dict[str, Any]]:
+    """Region column id -> its settings in the grid's PRIMARY (default) report: visibility, position, sort."""
+    primary = {_ref(c, "p_id") for c in calls
+               if c["routine"] == "create_ig_report" and c["arguments"].get("p_type") == "PRIMARY"}
+    views = {_ref(c, "p_id") for c in calls
+             if c["routine"] == "create_ig_report_view" and _ref(c, "p_report_id") in primary}
+    out: dict[str, dict[str, Any]] = {}
+    for c in calls:
+        if c["routine"] != "create_ig_report_column" or _ref(c, "p_view_id") not in views:
+            continue
+        a = c["arguments"]
+        out[_ref(c, "p_column_id")] = {k: v for k, v in {
+            "report_visible": a.get("p_is_visible"), "report_display_seq": a.get("p_display_seq"),
+            "report_sort_order": a.get("p_sort_order"), "report_sort_direction": a.get("p_sort_direction")}.items()
+            if v not in (None, "")}
+    return out
 
 
 def build_page_inventory(files: dict[str, str]) -> dict[str, Any]:
@@ -204,8 +228,9 @@ def build_page_inventory(files: dict[str, str]) -> dict[str, Any]:
         buttons = {_ref(c, "p_id"): c["arguments"].get("p_button_name") for c in calls
                    if c["routine"] == "create_page_button"}
         page_items = {_ref(c, "p_id"): c["arguments"].get("p_name") for c in calls if c["routine"] == "create_page_item"}
+        column_report = _ig_primary_report_columns(calls)
         components = []
-        owners: dict[str, str | None] = {}  # chart/worksheet id -> owning region name
+        owners: dict[str, str | None] = {}  # chart/worksheet/grid id -> owning region name
         last_region: str | None = None
         for c in calls:
             spec = COMPONENT_ROUTINES.get(c["routine"])
@@ -223,7 +248,7 @@ def build_page_inventory(files: dict[str, str]) -> dict[str, Any]:
                 region = last_region  # worksheets/report columns follow their region in the export
             if kind in {"REGION", "REPORT_REGION"}:
                 last_region = c["arguments"].get(name_key)
-            if kind in {"IR", "CHART"}:
+            if kind in {"IR", "CHART", "IG"}:
                 owners[_ref(c, "p_id")] = region
             cname = c["arguments"].get(name_key) if name_key else region
             if kind in {"IR_COLUMN", "REPORT_COLUMN", "REGION_COLUMN", "CARD_ACTION", "CHART_SERIES", "IR_REPORT"}:
@@ -251,6 +276,8 @@ def build_page_inventory(files: dict[str, str]) -> dict[str, Any]:
                 props["list"] = list_names.get(_ref(c, "p_list_id"))
             if kind == "VALIDATION" and _ref(c, "p_associated_item"):
                 props["associated_item"] = page_items.get(_ref(c, "p_associated_item"))
+            if kind == "REGION_COLUMN" and column_report.get(_ref(c, "p_id")):
+                props.update(column_report[_ref(c, "p_id")])
             components.append({"key": f"P{page_id}:{kind}:{cname}", "kind": kind, "name": cname, "props": props})
         components.sort(key=lambda x: x["key"])
         dupes = {x["key"] for x in components if [y["key"] for y in components].count(x["key"]) > 1}

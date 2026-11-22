@@ -265,9 +265,9 @@ def cmd_generate(a: argparse.Namespace) -> int:
                 "and db/schema-plan.json (schema-plan).")
             return 2
     rc = run("apex2next_schema_analyzer.app_generator", str(app), *(["--check"] if a.check else []),
-             *(["--init-map"] if a.init_map else []))
+             *(["--init-map"] if a.init_map else []), *(["--update-map"] if a.update_map else []))
     report = app / "ui/generation-report.json"
-    if not a.init_map and report.exists():
+    if not a.init_map and not a.update_map and report.exists():
         s = json.loads(report.read_text(encoding="utf-8"))["summary"]
         pages = s["pages"]
         say(f"Pages: {pages.get('GENERATED', 0)} generated, {pages.get('PARTIAL', 0)} generated with parts left out, "
@@ -399,6 +399,8 @@ def main(argv: list[str] | None = None) -> int:
     p.set_defaults(fn=cmd_catalog)
     p = sub.add_parser("generate", help="region/LOV SQL, routes and pages of the common patterns, with a TODO report")
     p.add_argument("app", help="application directory with ui/apex-page-inventory.json and db/schema-plan.json")
+    p.add_argument("--update-map", action="store_true",
+                   help="add page/region entries missing from the reviewed ui/app-map.json (keeps existing ones)")
     p.add_argument("--init-map", action="store_true", help="propose ui/app-map.json (routes and names) for review")
     p.add_argument("--check", action="store_true", help="fail when a generated file is stale; write nothing")
     p.set_defaults(fn=cmd_generate)

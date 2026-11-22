@@ -36,6 +36,8 @@ export interface ReportDef {
   readonly from: string;
   readonly columns: readonly ReportColumn[];
   readonly defaultSort: { readonly column: string; readonly dir: 'ASC' | 'DESC' };
+  /** Further default sort columns (Interactive Grid default report); used only while the user keeps the default sort. */
+  readonly thenBy?: readonly { readonly column: string; readonly dir: 'ASC' | 'DESC' }[];
   readonly rowsPerPage: number;
   /** Fixed filter with $n parameters (e.g. master-detail binds), appended with AND. */
   readonly where?: string;
@@ -126,8 +128,14 @@ export async function runReport(tx: BusinessTx, def: ReportDef, query: ReportQue
   const whereSql = main.where.length ? `WHERE ${main.where.join(' AND ')}` : '';
   // Sort on the source column (src.col), not on the text-cast output alias of the same name: numbers and dates
   // must sort by value as in APEX (J-04), strings byte-wise as NLS_SORT=BINARY.
-  const sortRef = `src.${ident(sortName)}`;
-  const sortExpr = sortCol.type === 'STRING' && !def.untyped ? `${sortRef} COLLATE "C"` : sortRef;
+  const keyOf = (name: string, d: 'ASC' | 'DESC') => {
+    const col = byName.get(name.toLowerCase());
+    if (!col) throw new Error(`default sort column ${name} not in report`);
+    const ref = `src.${ident(name.toLowerCase())}`;
+    return `${col.type === 'STRING' && !def.untyped ? `${ref} COLLATE "C"` : ref} ${d} NULLS ${d === 'ASC' ? 'LAST' : 'FIRST'}`;
+  };
+  const keepsDefault = sortName === def.defaultSort.column.toLowerCase() && dir === def.defaultSort.dir;
+  const orderBy = [keyOf(sortName, dir), ...(keepsDefault ? (def.thenBy ?? []).map((t) => keyOf(t.column, t.dir)) : [])].join(', ');
   const page = Math.max(1, Math.floor(Number(query.page ?? 1)) || 1);
   // Infinity or a huge page number would put a non-integer OFFSET into the SQL (500); refuse it instead.
   if (!Number.isSafeInteger(page) || !Number.isSafeInteger((page - 1) * def.rowsPerPage)) {
@@ -136,7 +144,7 @@ export async function runReport(tx: BusinessTx, def: ReportDef, query: ReportQue
   const limit = query.all ? '' : `LIMIT ${def.rowsPerPage} OFFSET ${(page - 1) * def.rowsPerPage}`;
   const rows = await tx.query(
     `SELECT ${def.columns.map(selectExpr).join(', ')} FROM ${def.from} AS src ${whereSql}
-      ORDER BY ${sortExpr} ${dir} NULLS ${dir === 'ASC' ? 'LAST' : 'FIRST'} ${limit}`, main.values);
+      ORDER BY ${orderBy} ${limit}`, main.values);
   const total = await tx.query<{ n: string }>(`SELECT count(*)::text AS n FROM ${def.from} AS src ${whereSql}`, main.values);
   const facets: FacetResult[] = [];
   for (const f of def.facets ?? []) {

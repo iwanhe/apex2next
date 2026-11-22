@@ -616,7 +616,10 @@
           "name": "Ringkasan.ICON",
           "props": {
             "source_expression": "ICON",
-            "data_type": "VARCHAR2"
+            "data_type": "VARCHAR2",
+            "source_type": "DB_COLUMN",
+            "display_sequence": 20,
+            "is_primary_key": false
           }
         },
         {
@@ -625,7 +628,10 @@
           "name": "Ringkasan.LABEL",
           "props": {
             "source_expression": "LABEL",
-            "data_type": "VARCHAR2"
+            "data_type": "VARCHAR2",
+            "source_type": "DB_COLUMN",
+            "display_sequence": 30,
+            "is_primary_key": false
           }
         },
         {
@@ -634,7 +640,11 @@
           "name": "Ringkasan.METRIC_VALUE",
           "props": {
             "source_expression": "METRIC_VALUE",
-            "data_type": "NUMBER"
+            "data_type": "NUMBER",
+            "source_type": "DB_COLUMN",
+            "display_sequence": 40,
+            "format_mask": "999G999G999G999G990",
+            "is_primary_key": false
           }
         },
         {
@@ -643,7 +653,10 @@
           "name": "Ringkasan.SEQ",
           "props": {
             "source_expression": "SEQ",
-            "data_type": "NUMBER"
+            "data_type": "NUMBER",
+            "source_type": "DB_COLUMN",
+            "display_sequence": 10,
+            "is_primary_key": false
           }
         }
       ]
@@ -4229,5 +4242,5 @@
     "pages": 19,
     "components": 269
   },
-  "sha256": "e81a873c8409e457c6523aacc0ad12a53053109764d32a5c8d2bcdf13c24e637"
+  "sha256": "6a92f2d70268ba5dff351cf25709cccb447e8f23209571ca2d4a131747466524"
 }

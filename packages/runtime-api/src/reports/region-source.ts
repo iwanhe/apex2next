@@ -10,7 +10,8 @@ export interface RegionSource {
   readonly page: number;
   /** Region name in the inventory (REGION or REPORT_REGION). */
   readonly region: string;
-  readonly kind: 'IR' | 'CLASSIC' | 'CARDS';
+  /** IG: an Interactive Grid generated read-only (it shows like an Interactive Report: search, sort, paging). */
+  readonly kind: 'IR' | 'CLASSIC' | 'CARDS' | 'IG';
   /** Plain column list of one view or table (unqualified, as in the export). */
   readonly view?: string;
   /** Any other query: translated PostgreSQL text, run as a derived table. Exactly one of view / sql is set. */
@@ -29,6 +30,10 @@ export interface RegionSource {
   readonly rowsPerPage: number;
   /** Column types unknown (derived query without catalog entry); see ReportDef.untyped. */
   readonly untyped?: boolean;
+  /** IG: column metadata of the grid (region columns and its PRIMARY default report), one per `select` entry. */
+  readonly columns?: readonly ReportColumn[];
+  /** IG: default report sort, first column first. */
+  readonly sort?: readonly { readonly column: string; readonly dir: 'ASC' | 'DESC' }[];
 }
 
 /**
@@ -59,6 +64,13 @@ export function regionColumns(spec: UiSpecLike, src: RegionSource): ReportColumn
   const irReport = Object.entries((page.irReport ?? {}) as Record<string, { reportColumns?: string }>)
     .find(([name]) => name.startsWith(`${src.region}.`))?.[1];
   const displayed = irReport?.reportColumns?.split(':');
+  if (src.kind === 'IG') {
+    const cols = src.columns ?? [];
+    if (cols.length !== src.select.length || cols.some((c, i) => c.name !== src.select[i])) {
+      throw new Error(`IG ${src.page}:${src.region}: columns do not match select`);
+    }
+    return [...cols];
+  }
   return src.select.map((name) => {
     const upper = name.toUpperCase();
     if (src.kind === 'IR') {
@@ -80,6 +92,10 @@ export function regionColumns(spec: UiSpecLike, src: RegionSource): ReportColumn
 /** Default order: IR default report sort, or the region's static ORDER BY. */
 export function regionDefaultSort(spec: UiSpecLike, src: RegionSource): { column: string; dir: 'ASC' | 'DESC' } {
   const page = pageOf(spec, src.page);
+  if (src.kind === 'IG') {
+    const first = src.sort?.[0];
+    return first ? { column: first.column.toLowerCase(), dir: first.dir } : { column: src.select[0].toLowerCase(), dir: 'ASC' };
+  }
   if (src.kind === 'IR') {
     const rpt = Object.entries((page.irReport ?? {}) as Record<string, { sortColumn1?: string; sortDirection1?: string }>)
       .find(([name]) => name.startsWith(`${src.region}.`))?.[1];
@@ -96,6 +112,8 @@ export function reportDef(spec: UiSpecLike, schema: string, src: RegionSource): 
   return {
     from: src.sql !== undefined ? `(${src.sql})` : `${schema}.${src.view}`, columns: regionColumns(spec, src),
     defaultSort: regionDefaultSort(spec, src), rowsPerPage: src.rowsPerPage,
+    thenBy: src.kind === 'IG' && src.sort && src.sort.length > 1
+      ? src.sort.slice(1).map((t) => ({ column: t.column.toLowerCase(), dir: t.dir })) : undefined,
     where: src.sql !== undefined ? undefined : src.where?.sql, facets: src.facets, searchable: src.searchable,
     untyped: src.untyped,
   };

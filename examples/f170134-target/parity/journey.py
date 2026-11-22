@@ -316,8 +316,11 @@ def _ir_sort(page: Page, test_id: str, label: str, direction: str):
         header = page.get_by_test_id(test_id).locator("thead a", has_text=label)
         if direction == "desc" and header.inner_text().endswith("▼") or direction == "asc" and header.inner_text().endswith("▲"):
             return
+        before = page.url
         header.click()
-        page.wait_for_url("**dir=**")
+        # the second click starts from a URL that already has dir=: wait for the URL to change, not for dir= (flake
+        # seen twice on J-04 2026-11-12/22: rows were read while the page was still being replaced)
+        page.wait_for_function("u => location.href !== u", arg=before)
         page.wait_for_load_state("networkidle")
 
 

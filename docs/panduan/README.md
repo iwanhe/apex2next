@@ -30,6 +30,7 @@ Bayangkan pindah rumah:
 | Tabel, kolom, primary/unique/foreign key, check, index | **Otomatis** | 31 objek otomatis |
 | Identity, view, kolom generated | **Dibantu** | 27 objek dikonversi lalu wajib direview (ditandai ASSISTED) |
 | Package, trigger, data seed | **Manual** | 28 objek; alat memberi daftar temuan dan apa yang harus diputuskan |
+| Interactive Grid read-only (kolom nilai biasa) | **Dibantu** | tampil seperti Interactive Report: cari, urut, halaman; grid yang bisa diedit masih manual |
 | Trigger pola umum (audit, kunci, versi, huruf besar, validasi sederhana) | **Dibantu** | `schema-plan --convert-triggers`; di aplikasi contoh Oracle 45 dari 60 trigger terkonversi |
 | Cek rencana terhadap database Oracle asli | **Otomatis** | 12 pemeriksaan (REC-001 … REC-012) |
 | Pindah data + verifikasi | **Otomatis** | sekali transaksi; tidak ada data tersimpan kalau satu pemeriksaan gagal |

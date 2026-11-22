@@ -157,6 +157,34 @@ and a task are created, the project edited and deleted (its tasks cascade), with
 and upper-cased status codes set by the converted triggers; the STATUS LOV lists in `display_order`.
 Forms Patterns stays at smoke 9/9. Table: [r4a/scoreboard-step3.md](r4a/scoreboard-step3.md).
 
+## Step 4: read-only Interactive Grids (2026-11-22)
+
+The 27 applications have 71 Interactive Grids; 28 are read-only (`p_is_editable=>false`), and all 28 are
+SQL-backed. In the export, editability sits on `create_interactive_grid`, which follows its region's
+`create_page_plug`; visibility, position and sort of each column sit in the grid's PRIMARY default report
+(`create_ig_report` -> `create_ig_report_view` -> `create_ig_report_column`).
+
+| Part | Rule |
+|---|---|
+| Inventory | `IG` component per grid (is_editable, toolbar, pagination, download); region columns carry item type, heading, alignment, format mask, data type and their PRIMARY report settings (visible, position, sort order/direction) |
+| Generated | Only grids with `is_editable` explicitly false whose shown columns are plain values (text, number, date picker, display only, textarea). The source goes through the region SQL translator like an IR; hidden columns (item type hidden or not visible in the default report) are selected but never shown or searchable |
+| Runtime | Region kind `IG`: columns and the multi-column default sort come from the generated source; it renders like an IR (toolbar search, column sort, 50 rows per page). A user sort replaces the whole default order |
+| Manual | Editable grid or missing `create_interactive_grid` (`GEN026`); a shown column with an LOV display value, link, HTML expression, checkbox or timestamp (`GEN027`). `GEN028` (assisted) lists what is not converted: actions menu, saved reports, charts, download, row selection, scroll paging |
+| Reviewed maps | A region without a key in a reviewed `ui/app-map.json` is now a finding (`GEN029`) instead of a stop; `generate --update-map` adds missing page/region entries and keeps the existing ones |
+
+Result: 9 of 71 grids generated (19 are editable; the other read-only ones show LOV display values, links,
+checkboxes or HTML). Pages 200/740 (was 192), regions 217/1135 (was 208). Open items rose to 2447 manual because
+each unconverted grid column is now named instead of one finding per grid. Sample Interactive Grids on
+PostgreSQL: `apex2next smoke` 15/15; through the API the Basic Reporting grid sorts by its default report
+(job ascending, then hire date descending), searches case-insensitively and re-sorts on request.
+Table: [r4a/scoreboard-step4.md](r4a/scoreboard-step4.md).
+
+Draft PR #4 (read-only IG, opened 2026-11-14) was not merged: it read `p_is_editable` from `create_page_plug`, so
+on the real exports every grid stayed manual (0 of 71), it only accepted table-backed grids (all 28 read-only
+grids are SQL-backed), and it added an unused grid write path. The column metadata idea is kept here; the PR is
+closed with a note (owner decision 2026-11-22). Its row-security note is right in one point, recorded for FRITS:
+neither APEX nor the runtime restricts rows per user unless the application does, so row rules are never guessed.
+
 ## Applications chosen for installation and full conversion
 
 | Application | Pages | Why |

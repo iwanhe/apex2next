@@ -141,3 +141,23 @@ test('converted RAISE_APPLICATION_ERROR (P0001 + DETAIL ORA-20nnn) keeps its Ora
   assert.equal(mapped.oracleCode, -20001);
   assert.equal(mapDatabaseError(Object.assign(new Error('x'), { code: 'P0001' }), { oracleSchema: 'WKSP_X' }), null);
 });
+
+test('read-only Interactive Grid region (R4a): columns from the source, multi-column default sort', async () => {
+  const { bindRegionSources, runReport } = require('@apex2next/runtime-api');
+  const src = { page: 3, region: 'Staff Grid', kind: 'IG', view: 'emp', select: ['empno', 'ename', 'sal'],
+    columns: [{ name: 'empno', type: 'NUMBER', hidden: true, label: null, format: null, align: null, order: 0 },
+      { name: 'ename', type: 'STRING', hidden: false, label: 'Name', format: null, align: 'LEFT', order: 2 },
+      { name: 'sal', type: 'NUMBER', hidden: false, label: 'Salary', format: null, align: 'RIGHT', order: 1 }],
+    sort: [{ column: 'sal', dir: 'DESC' }, { column: 'ename', dir: 'ASC' }],
+    searchable: true, sortable: true, rowsPerPage: 50 };
+  const def = bindRegionSources({ pages: { 3: {} } }, { schema: 'app' }).reportDef(src);
+  assert.deepEqual(def.defaultSort, { column: 'sal', dir: 'DESC' });
+  assert.deepEqual(def.thenBy, [{ column: 'ename', dir: 'ASC' }]);
+  const sql = [];
+  const tx = { query: async (text) => { sql.push(text); return { rows: [{ n: '0' }], rowCount: 0 }; } };
+  await runReport(tx, def, {});
+  assert.match(sql[0], /ORDER BY src\.sal DESC NULLS FIRST, src\.ename COLLATE "C" ASC NULLS LAST/);
+  await runReport(tx, def, { sort: 'ename', dir: 'DESC' }); // a user sort replaces the whole default order
+  assert.match(sql[2], /ORDER BY src\.ename COLLATE "C" DESC NULLS FIRST LIMIT/);
+  assert.throws(() => bindRegionSources({ pages: { 3: {} } }, { schema: 'app' }).reportDef({ ...src, select: ['ename'] }), /columns do not match/);
+});
