@@ -1,0 +1,151 @@
+{
+  "steps": [
+    {
+      "step": "A1 list default",
+      "url": "/categories",
+      "rows": [
+        "\u270e | Travel | Airfare, rail, and local transit | Y",
+        "\u270e | Accommodation | Hotel and overnight stays | Y",
+        "\u270e | Meals | Business meals and refreshments | Y",
+        "\u270e | Office | Office supplies and equipment | Y",
+        "\u270e | Training | Courses and learning materials | Y",
+        "\u270e | Other | Other business expenses | Y"
+      ],
+      "range": "1 - 6",
+      "messages": []
+    },
+    {
+      "step": "A2 search tr",
+      "url": "/categories?q=tr",
+      "rows": [
+        "\u270e | Travel | Airfare, rail, and local transit | Y",
+        "\u270e | Training | Courses and learning materials | Y"
+      ],
+      "range": "1 - 2",
+      "messages": []
+    },
+    {
+      "step": "A3 sort Category descending",
+      "url": "/categories?sort=category_name&dir=desc",
+      "rows": [
+        "\u270e | Travel | Airfare, rail, and local transit | Y",
+        "\u270e | Training | Courses and learning materials | Y",
+        "\u270e | Other | Other business expenses | Y",
+        "\u270e | Office | Office supplies and equipment | Y",
+        "\u270e | Meals | Business meals and refreshments | Y",
+        "\u270e | Accommodation | Hotel and overnight stays | Y"
+      ],
+      "range": "1 - 6",
+      "messages": []
+    },
+    {
+      "step": "A4 reset",
+      "url": "/categories",
+      "rows": [
+        "\u270e | Travel | Airfare, rail, and local transit | Y",
+        "\u270e | Accommodation | Hotel and overnight stays | Y",
+        "\u270e | Meals | Business meals and refreshments | Y",
+        "\u270e | Office | Office supplies and equipment | Y",
+        "\u270e | Training | Courses and learning materials | Y",
+        "\u270e | Other | Other business expenses | Y"
+      ],
+      "range": "1 - 6",
+      "messages": []
+    },
+    {
+      "step": "B1 create with empty name",
+      "url": "/categories/new",
+      "rows": [],
+      "range": "",
+      "messages": [
+        "1 error has occurred Category Name must have some value."
+      ],
+      "form": {
+        "labels": [
+          "Category Name",
+          "Description",
+          "Active"
+        ],
+        "buttons": [
+          "Create"
+        ],
+        "active_default": "Y"
+      }
+    },
+    {
+      "step": "B2 create R4A-PARITY-Taxi",
+      "url": "/categories?msg=8%3ASave%20Category",
+      "rows": [
+        "\u270e | Travel | Airfare, rail, and local transit | Y",
+        "\u270e | Accommodation | Hotel and overnight stays | Y",
+        "\u270e | Meals | Business meals and refreshments | Y",
+        "\u270e | Office | Office supplies and equipment | Y",
+        "\u270e | Training | Courses and learning materials | Y",
+        "\u270e | Other | Other business expenses | Y",
+        "\u270e | R4A-PARITY-Taxi | Taxi and ride hailing | Y"
+      ],
+      "range": "1 - 7",
+      "messages": [
+        "Category saved.",
+        "FP-01 - Simple Form"
+      ]
+    },
+    {
+      "step": "B3 create duplicate name",
+      "url": "/categories/new",
+      "rows": [],
+      "range": "",
+      "messages": [
+        "1 error has occurred ORA-00001: unique constraint (WKSP_KCSI.SFM_EXPENSE_CATEGORIES_UK1) violated on table WKSP_KCSI.SFM_EXPENSE_CATEGORIES columns (CATEGORY_NAME)"
+      ]
+    },
+    {
+      "step": "B4 edit Taxi: description, Active No",
+      "url": "/categories?msg=8%3ASave%20Category",
+      "rows": [
+        "\u270e | Travel | Airfare, rail, and local transit | Y",
+        "\u270e | Accommodation | Hotel and overnight stays | Y",
+        "\u270e | Meals | Business meals and refreshments | Y",
+        "\u270e | Office | Office supplies and equipment | Y",
+        "\u270e | Training | Courses and learning materials | Y",
+        "\u270e | Other | Other business expenses | Y",
+        "\u270e | R4A-PARITY-Taxi | Taxi, ride hailing and parking | N"
+      ],
+      "range": "1 - 7",
+      "messages": [
+        "Category saved.",
+        "FP-01 - Simple Form"
+      ]
+    },
+    {
+      "step": "B5 create and delete R4A-PARITY-Delete",
+      "url": "/categories?msg=8%3ASave%20Category",
+      "rows": [
+        "\u270e | Travel | Airfare, rail, and local transit | Y",
+        "\u270e | Accommodation | Hotel and overnight stays | Y",
+        "\u270e | Meals | Business meals and refreshments | Y",
+        "\u270e | Office | Office supplies and equipment | Y",
+        "\u270e | Training | Courses and learning materials | Y",
+        "\u270e | Other | Other business expenses | Y",
+        "\u270e | R4A-PARITY-Taxi | Taxi, ride hailing and parking | N"
+      ],
+      "range": "1 - 7",
+      "messages": [
+        "Category saved.",
+        "FP-01 - Simple Form"
+      ],
+      "confirm": [
+        "Delete this record and its dependent sample records?"
+      ]
+    }
+  ],
+  "finalState": [
+    "Accommodation|Hotel and overnight stays|Y",
+    "Meals|Business meals and refreshments|Y",
+    "Office|Office supplies and equipment|Y",
+    "Other|Other business expenses|Y",
+    "R4A-PARITY-Taxi|Taxi, ride hailing and parking|N",
+    "Training|Courses and learning materials|Y",
+    "Travel|Airfare, rail, and local transit|Y"
+  ]
+}

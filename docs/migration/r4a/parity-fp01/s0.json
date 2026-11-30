@@ -1,0 +1,9 @@
+{"taken":"2026-11-30T14:02:13Z","note":"APEX app 26200 schema WKSP_KCSI, SQL Commands, read-only","counts":{"SFM_EXPENSE_CATEGORIES":6,"SFM_EXPENSE_RECEIPTS":4,"SFM_EXPENSE_REPORTS":7,"SFM_EXPENSE_REPORT_LINES":16},
+"categories":[
+{"CATEGORY_ID":1,"CATEGORY_NAME":"Travel","DESCRIPTION":"Airfare, rail, and local transit","ACTIVE_YN":"Y"},
+{"CATEGORY_ID":2,"CATEGORY_NAME":"Accommodation","DESCRIPTION":"Hotel and overnight stays","ACTIVE_YN":"Y"},
+{"CATEGORY_ID":3,"CATEGORY_NAME":"Meals","DESCRIPTION":"Business meals and refreshments","ACTIVE_YN":"Y"},
+{"CATEGORY_ID":4,"CATEGORY_NAME":"Office","DESCRIPTION":"Office supplies and equipment","ACTIVE_YN":"Y"},
+{"CATEGORY_ID":5,"CATEGORY_NAME":"Training","DESCRIPTION":"Courses and learning materials","ACTIVE_YN":"Y"},
+{"CATEGORY_ID":6,"CATEGORY_NAME":"Other","DESCRIPTION":"Other business expenses","ACTIVE_YN":"Y"}],
+"session":{"nls_date_format":"DS","nls_sort":"BINARY","nls_language":"AMERICAN","sessiontimezone":"+00:00"}}
