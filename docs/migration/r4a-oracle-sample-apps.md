@@ -185,6 +185,14 @@ grids are SQL-backed), and it added an unused grid write path. The column metada
 closed with a note (owner decision 2026-11-22). Its row-security note is right in one point, recorded for FRITS:
 neither APEX nor the runtime restricts rows per user unless the application does, so row rules are never guessed.
 
+## Parity: Forms Patterns FP-01 (2026-11-30)
+
+First parity journey against an installed sample app (26200): report, search, sort, reset, required check,
+create, duplicate name, edit, delete. 8 of 9 steps and the final state are equal; the duplicate-name step shows
+the database's unique-constraint error instead of the page's NOT EXISTS validation message, because such
+validations are not generated yet. Also seen: no Cancel button on the create form. Details and scripts:
+[r4a/parity-fp01/README.md](r4a/parity-fp01/README.md).
+
 ## Applications chosen for installation and full conversion
 
 | Application | Pages | Why |
